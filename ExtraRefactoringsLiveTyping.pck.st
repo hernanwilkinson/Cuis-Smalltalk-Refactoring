@@ -1,8 +1,8 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:34:20 pm'!
-'Description Suggest the class to move to from the live type of the variable'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:11:42 pm'!
+'Description Require the LiveTyping version that has live types'!
 !provides: 'ExtraRefactoringsLiveTyping' '1.4.0'!
 !requires: 'ExtraRefactoringsTests' '1.0.0' '1.*.*'!
-!requires: 'LiveTyping' '1.128.0' '1.*.*'!
+!requires: 'LiveTyping' '1.248.0' '1.*.*'!
 SystemOrganization addCategory: #'ExtraRefactoringsLiveTyping-ExtractParameterObject-Model'!
 SystemOrganization addCategory: #'ExtraRefactoringsLiveTyping-ExtractParameterObject-UI'!
 SystemOrganization addCategory: #'ExtraRefactoringsLiveTyping-MoveInstanceVariable-UI'!

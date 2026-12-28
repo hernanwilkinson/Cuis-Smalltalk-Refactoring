@@ -1,5 +1,5 @@
-'From Cuis7.9 [latest update: #8184] on 15 September 2026 at 10:27:27 am'!
-'Description Test the extra refactorings with actual scope'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:34:20 pm'!
+'Description Suggest the class to move to from the live type of the variable'!
 !provides: 'ExtraRefactoringsLiveTyping' '1.4.0'!
 !requires: 'ExtraRefactoringsTests' '1.0.0' '1.*.*'!
 !requires: 'LiveTyping' '1.128.0' '1.*.*'!
@@ -145,40 +145,37 @@ initialize
 	
 	RefactoringApplier registerExtractParameterObjectApplier: self! !
 
-!MoveInstanceVariableWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 15/Sep/2026, 12:13:11 pm (UTC)'!
+!MoveInstanceVariableWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 28/Dec/2026, 6:33:51 pm (UTC)'!
 initialAnswerForInstanceVariable: anAccessingThroughInstanceVariableName in: aSourceClass
 
-	| commonSupertype |
+	| commonSuperclass |
 
 	aSourceClass shouldLiveTypingBeDisabled ifTrue: [ ^'' ].
 	anAccessingThroughInstanceVariableName ifNil: [ ^'' ].
-	commonSupertype := aSourceClass
-		commonSupertypeOfInstanceVariableNamed: anAccessingThroughInstanceVariableName
-		ifNoTypes: [ ^'' ].
+	commonSuperclass := (aSourceClass liveTypeOfInstanceVariableNamed: anAccessingThroughInstanceVariableName)
+		commonSuperclassIfNone: [ ^'' ].
 
-	^commonSupertype name asString! !
+	^commonSuperclass name asString! !
 
 !MoveInstanceVariableWithActualScopeApplier class methodsFor: 'as yet unclassified' stamp: 'HAW 28/Apr/2025, 9:07:50 pm (UTC)'!
 initialize
 	
 	RefactoringApplier registerMoveInstanceVariableApplier: self ! !
 
-!MoveMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 15/Sep/2026, 12:14:45 pm (UTC)'!
+!MoveMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 28/Dec/2026, 6:33:51 pm (UTC)'!
 classHeldBy: aVariableName in: aSourceClass ifNone: aNoneBlock
 
 	(methodReference methodNode argumentNames includes: aVariableName) ifTrue: [
 		^self classHeldByTheParameter: aVariableName ifNone: aNoneBlock ].
 
-	^aSourceClass
-		commonSupertypeOfInstanceVariableNamed: aVariableName
-		ifNoTypes: aNoneBlock! !
+	^(aSourceClass liveTypeOfInstanceVariableNamed: aVariableName) commonSuperclassIfNone: aNoneBlock! !
 
-!MoveMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 15/Sep/2026, 12:13:11 pm (UTC)'!
+!MoveMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 28/Dec/2026, 6:33:51 pm (UTC)'!
 classHeldByTheParameter: aParameterName ifNone: aNoneBlock
 
 	^(methodReference compiledMethod
-		typeInfoOfVariableNamed: aParameterName
-		ifAbsent: aNoneBlock) commonSupertypeIfNoTypes: aNoneBlock! !
+		liveTypeOfVariableNamed: aParameterName
+		ifAbsent: [ ^aNoneBlock value ]) commonSuperclassIfNone: aNoneBlock! !
 
 !MoveMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 15/Sep/2026, 12:14:45 pm (UTC)'!
 initialAnswerForInstanceVariable: anAccessingThroughVariableName in: aSourceClass

@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:32:54 pm'!
-'Description Add test for move method suggesting nothing for a parameter that never held anything'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:33:16 pm'!
+'Description Add test for move instance variable suggesting Object for an instance variable that held unrelated classes'!
 !provides: 'ExtraRefactoringsLiveTypingTest' '1.2.0'!
 !requires: 'ExtraRefactoringsLiveTyping' '0.0.0' '*.*.*'!
 SystemOrganization addCategory: #'ExtraRefactoringsLiveTypingTest-ExtractParameterObject'!
@@ -242,6 +242,21 @@ test02SuggestsNothingForAnInstanceVariableLiveTypingNeverSawHoldAnything
 		instanceVariableNames: 'holder moved'.
 
 	self assert: (self suggestionFor: 'holder' in: sourceClass) equals: ''! !
+
+!MoveInstanceVariableWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:33:03 pm (UTC)'!
+test03SuggestsObjectForAnInstanceVariableLiveTypingSawHoldUnrelatedClasses
+
+	| sourceClass |
+
+	self createClassNamed: self targetClassName.
+	sourceClass := self
+		createClassNamed: self classToRefactorName
+		instanceVariableNames: 'holder moved'.
+	sourceClass compile: 'holdATarget holder := ClassHeldAsTarget new'.
+	sourceClass compile: 'holdANumber holder := 3'.
+	sourceClass new holdATarget; holdANumber.
+
+	self assert: (self suggestionFor: 'holder' in: sourceClass) equals: 'Object'! !
 
 !MoveInstanceVariableWithActualScopeApplierTest methodsFor: 'test support' stamp: 'HAW 15/Sep/2026, 12:14:45 pm (UTC)'!
 suggestionFor: aVariableName in: aClass

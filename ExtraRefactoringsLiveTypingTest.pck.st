@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:32:29 pm'!
-'Description Add test for move method suggesting Object for an instance variable that held unrelated classes'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:32:54 pm'!
+'Description Add test for move method suggesting nothing for a parameter that never held anything'!
 !provides: 'ExtraRefactoringsLiveTypingTest' '1.2.0'!
 !requires: 'ExtraRefactoringsLiveTyping' '0.0.0' '*.*.*'!
 SystemOrganization addCategory: #'ExtraRefactoringsLiveTypingTest-ExtractParameterObject'!
@@ -348,3 +348,17 @@ test05SuggestsObjectForAnInstanceVariableLiveTypingSawHoldUnrelatedClasses
 	self
 		assert: (self suggestionFor: 'holder' movingFrom: #askTheHolder in: sourceClass)
 		equals: 'Object'! !
+
+!MoveMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:32:46 pm (UTC)'!
+test06SuggestsNothingForAParameterLiveTypingNeverSawHoldAnything
+
+	| sourceClass |
+
+	sourceClass := self
+		createClassNamed: self classToRefactorName
+		instanceVariableNames: 'holder'.
+	sourceClass compile: 'askAnother: aVisitor ^aVisitor printString'.
+
+	self
+		assert: (self suggestionFor: 'aVisitor' movingFrom: #askAnother: in: sourceClass)
+		equals: ''! !

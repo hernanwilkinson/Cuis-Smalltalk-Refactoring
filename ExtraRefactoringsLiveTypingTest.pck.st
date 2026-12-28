@@ -1,5 +1,5 @@
-'From Cuis7.9 [latest update: #8184] on 15 September 2026 at 10:33:10 am'!
-'Description Require ExtraRefactoringsLiveTyping'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:32:29 pm'!
+'Description Add test for move method suggesting Object for an instance variable that held unrelated classes'!
 !provides: 'ExtraRefactoringsLiveTypingTest' '1.2.0'!
 !requires: 'ExtraRefactoringsLiveTyping' '0.0.0' '*.*.*'!
 SystemOrganization addCategory: #'ExtraRefactoringsLiveTypingTest-ExtractParameterObject'!
@@ -335,3 +335,16 @@ test04SuggestsNothingWhenMovingToAGlobalObject
 	self
 		assert: (self suggestionFor: 'ToClassGlobalObject' movingFrom: #askTheHolder in: sourceClass)
 		equals: ''! !
+
+!MoveMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:32:22 pm (UTC)'!
+test05SuggestsObjectForAnInstanceVariableLiveTypingSawHoldUnrelatedClasses
+
+	| sourceClass |
+
+	sourceClass := self compileClassHoldingATarget.
+	sourceClass compile: 'holdANumber holder := 3'.
+	sourceClass new holdANumber.
+
+	self
+		assert: (self suggestionFor: 'holder' movingFrom: #askTheHolder in: sourceClass)
+		equals: 'Object'! !
